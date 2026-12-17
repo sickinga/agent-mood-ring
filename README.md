@@ -51,6 +51,8 @@ Green and red lights turn off by themselves after an hour. To make them go away 
 - **"USB already in use":** OpenCode is still running somewhere. Quit every OpenCode window and terminal, then try again.
 - **Board not found:** try another USB cable and plug it directly into the computer (not into a hub). Still nothing? Hold the **BOOT** button, tap **RESET**, release **BOOT**, and run setup again.
 - **A dim red dash on the board:** the board is fine, but OpenCode isn't talking to it yet. Restart OpenCode.
+- **Worked yesterday, not today (after plugging it in somewhere else):** your computer gives the board a new name for each USB socket, monitor or hub. Open the settings file (Mac: `~/.clawd64/settings.json`, Windows: `%USERPROFILE%\.clawd64\settings.json`), make sure it says `"port": "auto"`, save it and restart OpenCode.
+- **Plugged into a monitor or hub and gone after sleep:** some monitors and hubs need a few seconds to wake their USB ports. Wait a moment, or unplug the board and plug it back in. It reconnects by itself.
 - **Want to remove it?** Run `python3 install.py --uninstall` (Windows: `py -3 install.py --uninstall`).
 
 The detailed reference follows below.
@@ -111,7 +113,7 @@ Quit OpenCode before running the commands below. On Windows substitute **py -3**
 | python3 install.py --doctor | Check the plugin location, USB reply and motion sensor ID |
 | python3 install.py --demo | Preview statuses and all four scenes; no model required |
 | python3 install.py --plugin-only | Install or repair the plugin without opening a serial port |
-| python3 install.py --port /dev/cu.usbmodem1101 | Select a known port for setup; substitute the actual name (e.g. COM5 on Windows) |
+| python3 install.py --port /dev/cu.usbmodem1101 | Select a known port for setup; substitute the actual name (e.g. COM5 on Windows). This saves the port in settings.json; set it back to "auto" afterwards if you move the board between sockets |
 | python3 install.py --plugin-only --legacy | Force a legacy OpenCode 1.x function export |
 | python3 install.py --uninstall | Remove the plugin only; the firmware is not rolled back |
 
@@ -143,6 +145,7 @@ Example that turns finished lights off after one minute:
 
 - **No device:** use a known data cable and a direct USB port. Close serial monitors. Hold BOOT, tap RESET and release BOOT, then run setup again. After writing, tap RESET if needed. If macOS asks about the USB accessory, make sure it is your board.
 - **Red dash:** quit the app and any old OpenCode server, then run the doctor. If it passes, restart OpenCode on the USB-connected computer with plugins enabled. A remote server, WSL or a container won't automatically have the host's USB device.
+- **Red dash after moving the board to another socket, monitor or hub:** the serial device name depends on the USB path (on a Mac, for example, /dev/cu.usbmodem1101 directly and /dev/cu.usbmodem111101 through a monitor hub). A fixed "port" in settings.json, for example one saved by --port, then points to a device that no longer exists. Set "port" to "auto" and restart OpenCode; auto-detection finds the board by its USB ID (303A:1001) under any name. Hubs in monitors can also take a few seconds after the computer wakes before the board reappears.
 - **No movement response:** the doctor should show “Motion sensor: detected”. Let the board rest first and tilt as you lift. A lift straight up very slowly may go unnoticed. If the IMU is unavailable, the status grid still works.
 - **Python or SSL errors:** use a recent python.org installation. On macOS complete the Python installer's certificates step if needed. If you removed the underlying Python installation, quit OpenCode, remove only the .clawd64/runtime directory, and rerun setup with the new Python.
 - **Moving computers:** install on the new host. The installer will recognize a board that already has the firmware. After setup the extracted folder is not needed to run the plugin; keep it for diagnostics or removal.
